@@ -15,9 +15,16 @@ type Step = "idle" | "selecting";
 type ViewState = "month" | "year";
 
 export default function CalendarApp() {
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [month, setMonth] = useState(new Date().getMonth());
+  
+  // Ensure the current date is truly current on the client (hydration safety)
+  useEffect(() => {
+    const d = new Date();
+    setYear(d.getFullYear());
+    setMonth(d.getMonth());
+  }, []);
+
   const [direction, setDirection] = useState(1);
   const [viewState, setViewState] = useState<ViewState>("month");
   const [isAgendaOpen, setIsAgendaOpen] = useState(false);

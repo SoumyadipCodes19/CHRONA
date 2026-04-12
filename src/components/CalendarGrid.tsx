@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   getDaysInMonth,
@@ -35,11 +36,15 @@ interface Props {
 export default function CalendarGrid({
   year, month, rangeStart, rangeEnd, hovered, selectionStep, onDayClick, onDayHover, direction,
 }: Props) {
-  const today = new Date();
+  const [today, setToday] = useState<Date | null>(null);
   const daysInMonth = getDaysInMonth(year, month);
   const firstDow = getFirstDayOfWeek(year, month);
   const [notes] = useLocalStorage<Record<string, NotePayload[]>>("cal-notes-v3", {});
   const weatherMap = useWeather();
+
+  useEffect(() => {
+    setToday(new Date());
+  }, []);
 
   // Effective end for preview
   const effectiveEnd = selectionStep === "selecting" && !rangeEnd && hovered
@@ -111,7 +116,7 @@ export default function CalendarGrid({
              }
           });
 
-          const isToday = isSameDay(date, today);
+          const isToday = today ? isSameDay(date, today) : false;
           const isStart = isRangeStart(date, rangeStart, effectiveEnd);
           const isEnd = rangeStart && effectiveEnd
             ? isRangeEnd(date, rangeStart, effectiveEnd)
